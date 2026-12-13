@@ -488,7 +488,11 @@
     const url = m ? m[2] : null;
     const prev = seen.get(el);
     if (!url) {
-      if (prev) { seen.delete(el); el.removeAttribute(KEEP); }
+      if (prev) {
+        seen.delete(el);
+        el.removeAttribute(KEEP);
+        if (el.hasAttribute(FLIP)) el.removeAttribute(FLIP); // set for a dark icon (dynamic engine)
+      }
       return;
     }
     if (prev === url) return;
@@ -874,6 +878,17 @@
     return fromHsl(h, s * 0.9, Math.max(0.62, Math.min(0.97, l2)), c.a);
   }
 
+  /** The contrast setting changed: recompute the text, fill and stroke colours already found. */
+  function remapTextColors() {
+    for (const kind of ['t', 'f', 's']) {
+      for (const [key, e] of dynMaps[kind]) {
+        const c = parseColor(key);
+        const css = c && mapText(c);
+        if (css && css !== e.css) e.css = css;
+      }
+    }
+  }
+
   function mapBorder(c) {
     const { h, s, l } = toHsl(c);
     if (l <= 0.3) return null;
@@ -1044,6 +1059,7 @@
     const want = wantSiteTheme();
     if (want) {
       const run = () => {
+        if (!siteThemeOn) return; // turned off again before <body> appeared
         const target = siteThemeTarget();
         if (!target) return;
         putSiteTheme(target);
@@ -1053,8 +1069,9 @@
           siteThemeObserver.observe(target, { attributes: true, attributeFilter: ['class', ...Object.keys(siteTheme.on.attrs || {})] });
         }
       };
-      if (siteTheme.body && !document.body) whenBody(run); else run();
+      const wasOn = siteThemeOn;
       siteThemeOn = true;
+      if (siteTheme.body && !document.body) { if (!wasOn) whenBody(run); } else run();
     } else if (siteThemeOn) {
       siteThemeOn = false;
       if (siteThemeObserver) { siteThemeObserver.disconnect(); siteThemeObserver = null; }
@@ -1063,8 +1080,10 @@
         for (const [a, v] of Object.entries(siteThemeSaved.attrs)) {
           if (v === null) target.removeAttribute(a); else target.setAttribute(a, v);
         }
-        for (const c of siteTheme.on.add || []) target.classList.remove(c);
-        for (const c of siteTheme.on.remove || []) if ((' ' + siteThemeSaved.classes + ' ').includes(' ' + c + ' ')) target.classList.add(c);
+        const had = (c) => (' ' + siteThemeSaved.classes + ' ').includes(' ' + c + ' ');
+        // Only the classes put by the extension: the site may have had them itself (the user's own choice).
+        for (const c of siteTheme.on.add || []) if (!had(c)) target.classList.remove(c);
+        for (const c of siteTheme.on.remove || []) if (had(c)) target.classList.add(c);
       }
       siteThemeSaved = null;
     }
@@ -1578,7 +1597,7 @@
   }
 
   function updateThemeObserver() {
-    const want = settings && settings.detectDarkSites && host && D.isEnabledFor(settings, host);
+    const want = settings && settings.detectDarkSites && host && D.isEnabledFor(settings, host, env());
     if (!want) {
       if (themeObserver) { themeObserver.disconnect(); themeObserver = null; }
       return;
@@ -1604,7 +1623,7 @@
   function listen() {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !settings) return;
-      let relevant = false, images = false, excl = false, theme = false;
+      let relevant = false, images = false, excl = false, theme = false, contrast = false;
       for (const k of Object.keys(changes)) {
         if (!(k in D.DEFAULTS)) continue;
         relevant = true;
@@ -1612,12 +1631,14 @@
         settings[k] = v === undefined ? D.DEFAULTS[k] : v;
         if (D.IMAGE_KEYS.includes(k) || k === 'engine') images = true;
         if (k === 'exclusions') excl = true;
+        if (k === 'contrast') contrast = true;
         if (['useSiteThemes', 'enabled', 'sites', 'schedule', 'scheduleFrom', 'scheduleTo'].includes(k)) theme = true;
       }
       if (!relevant) return;
       if (theme) applySiteTheme();
       const exclChanged = excl && refreshExclusions();
       if (images) resetMarks();
+      else if (contrast && dynamic()) remapTextColors();
       update(images || exclChanged);
       if (isTop && settings.detectDarkSites) scheduleDetect();
     });

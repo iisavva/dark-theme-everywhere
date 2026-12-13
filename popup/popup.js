@@ -63,7 +63,8 @@
       lines.push(t('statusSiteTheme'));
     } else if (status.scheduleOff) {
       lines.push(t('statusSchedule'));
-    } else if (status.nativeDark && DT.isEnabledFor(settings, host) && settings.detectDarkSites) {
+    } else if (status.nativeDark && settings.detectDarkSites &&
+        DT.isEnabledFor(settings, host, { now: new Date(), systemDark: matchMedia('(prefers-color-scheme: dark)').matches })) {
       lines.push(t('statusNativeDark'));
     } else {
       lines.push(t('statusOff'));

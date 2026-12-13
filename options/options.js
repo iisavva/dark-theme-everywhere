@@ -98,7 +98,11 @@
   $('addForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = $('addHost').value;
-    const host = /^file:/i.test(raw.trim()) ? 'file' : DT.normalizeHost(raw);
+    let host = /^file:/i.test(raw.trim()) ? 'file' : DT.normalizeHost(raw);
+    // Internationalised domains (пример.рф): pages report them in punycode (xn--…).
+    if (host !== 'file' && /[^\x00-\x7f]/.test(host)) {
+      try { host = DT.normalizeHost(new URL('http://' + host).hostname); } catch (err) { host = ''; }
+    }
     if (!host || !/^[a-z0-9.-]+$|^file$/i.test(host)) {
       $('addHost').setCustomValidity(t('enterDomain'));
       $('addHost').reportValidity();

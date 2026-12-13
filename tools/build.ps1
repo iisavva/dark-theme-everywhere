@@ -20,9 +20,14 @@ if (-not $browser) { throw 'Chrome or Edge not found' }
 
 if (Test-Path $build) { Remove-Item -Recurse -Force $build }
 New-Item -ItemType Directory -Force $build | Out-Null
-Copy-Item (Join-Path $root 'manifest.json') $build
-foreach ($dir in '_locales', 'src', 'popup', 'options', 'ui', 'icons') {
-  Copy-Item -Recurse (Join-Path $root $dir) (Join-Path $build $dir)
+# Only files tracked in git (the same set as build.sh): nothing from the local working copy
+# (temp files, notes) can end up in the package.
+$files = git -C $root ls-files manifest.json _locales src popup options ui icons
+if ($LASTEXITCODE -ne 0 -or -not $files) { throw 'git ls-files failed' }
+foreach ($f in $files) {
+  $dest = Join-Path $build $f
+  New-Item -ItemType Directory -Force (Split-Path -Parent $dest) | Out-Null
+  Copy-Item (Join-Path $root $f) $dest
 }
 
 # Zip (Chrome Web Store / Firefox upload)
