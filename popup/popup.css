@@ -1,18 +1,64 @@
-body { width: 330px; padding: 12px; display: grid; gap: 10px; }
+body {
+  width: 336px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
 
-.top { display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
 
-.host { font-weight: 600; font-size: 14px; margin-bottom: 8px; word-break: break-all; }
+.host { font-weight: 600; font-size: 13.5px; margin-bottom: 8px; word-break: break-all; }
 .status { margin-top: 8px; color: var(--muted); font-size: 12px; }
 .status.on { color: var(--on); }
-#siteCard.disabled .seg { opacity: .4; pointer-events: none; }
+#siteCard.disabled .seg { opacity: 0.4; pointer-events: none; }
 
-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 2px;
+}
 .keys { white-space: nowrap; }
 .pick-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; }
-.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 12px; }
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #d8dee9;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.28);
+  text-underline-offset: 2px;
+  font-size: 12px;
+  transition: color 0.15s ease;
+}
+.link:hover { color: #ffffff; }
 .excl { color: var(--muted); }
 #siteCard.disabled .pick-row { display: none; }
-.lang { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.lang select { background: #14161b; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font-size: 12px; }
+
+.lang {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 2px;
+}
+.lang select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lang select:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
